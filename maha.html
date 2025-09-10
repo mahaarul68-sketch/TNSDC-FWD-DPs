@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>My Portfolio</title>
+<meta name="description" content="Personal portfolio showcasing projects, skills and contact information.">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --text:#0f1724; --muted:#475569; --accent:#2563eb;
+    --radius:12px; --gap:1rem; --maxw:1100px;
+  }
+  [data-theme="dark"]{
+    --bg:#0b1220; --card:#071024; --text:#e6eef8; --muted:#9fb0d1; --accent:#4f8cff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    line-height:1.45;
+    padding:24px;
+    display:flex; justify-content:center;
+  }
+  .site{
+    width:100%; max-width:var(--maxw);
+  }
+  header{
+    display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:18px;
+  }
+  .brand{display:flex; gap:12px; align-items:center; text-decoration:none; color:inherit}
+  .logo{
+    width:48px; height:48px; border-radius:10px; background:linear-gradient(135deg,var(--accent),#7c3aed); display:grid;place-items:center;color:white;font-weight:700;
+  }
+  h1{font-size:1.25rem;margin:0}
+  p.lead{margin:6px 0 0;color:var(--muted);font-size:0.95rem}
+  .controls{display:flex; gap:8px; align-items:center}
+  .btn{
+    background:var(--accent); color:white; border:0; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600;
+  }
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid rgba(0,0,0,.06)}
+  main{display:grid; grid-template-columns: 1fr 360px; gap:20px; align-items:start}
+  @media (max-width:980px){ main{grid-template-columns:1fr} .aside{order:2} }
+  .card{background:var(--card); border-radius:var(--radius); padding:16px; box-shadow: 0 6px 20px rgba(2,6,23,0.06); }
+  /* Projects grid */
+  .toolbar{display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap}
+  .search{flex:1; display:flex; gap:8px; align-items:center}
+  .search input{width:100%; padding:10px 12px; border-radius:10px; border:1px solid #e6eef8; background:transparent}
+  .grid{display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:12px}
+  .project{padding:12px; border-radius:10px; border:1px solid rgba(0,0,0,.04); display:flex; flex-direction:column; gap:8px; background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent)}
+  .project h3{margin:0;font-size:1rem}
+  .meta{color:var(--muted); font-size:0.85rem}
+  .project a{color:var(--accent); text-decoration:none; font-weight:600; font-size:0.9rem}
+  .tags{display:flex; gap:6px; flex-wrap:wrap}
+  .tag{background:rgba(0,0,0,0.04); padding:4px 8px; border-radius:999px; font-size:0.78rem; color:var(--muted)}
+  /* Aside form */
+  .aside .section{margin-bottom:12px}
+  label{display:block;font-size:0.85rem;margin-bottom:6px;color:var(--muted)}
+  input[type="text"], input[type="url"], textarea, select{
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(0,0,0,0.06); background:transparent; color:var(--text);
+  }
+  textarea{min-height:88px; resize:vertical}
+  .small{font-size:0.85rem;color:var(--muted)}
+  footer{margin-top:18px;color:var(--muted); font-size:0.9rem}
+  .flex{display:flex; gap:8px; align-items:center}
+  /* accessibility focus */
+  a:focus, button:focus, input:focus, textarea:focus{outline:3px solid rgba(37,99,235,0.18); outline-offset:2px; border-color:var(--accent)}
+  /* empty state */
+  .empty{padding:28px;text-align:center;color:var(--muted); border:1px dashed rgba(0,0,0,0.05); border-radius:10px}
+</style>
+</head>
+<body>
+  <div class="site" id="site" data-theme="">
+    <header>
+      <a class="brand" href="#" aria-label="Home">
+        <span class="logo" aria-hidden="true">MP</span>
+        <div>
+          <h1>My Portfolio</h1>
+          <p class="lead">Projects • Blogs • Certificates • Contact</p>
+        </div>
+      </a>
+
+      <div class="controls">
+        <button id="themeToggle" class="btn ghost" title="Toggle theme">Dark</button>
+        <a href="#contact" class="btn">Contact</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- content column -->
+      <section aria-labelledby="projectsHeading">
+        <div class="card">
+          <div class="toolbar" role="region" aria-label="Project toolbar">
+            <div class="search" role="search">
+              <input id="q" type="text" placeholder="Search projects by title or tag..." aria-label="Search projects">
+            </div>
+            <div class="flex">
+              <select id="sort" title="Sort projects" aria-label="Sort projects">
+                <option value="new">Newest</option>
+                <option value="old">Oldest</option>
+                <option value="az">A → Z</option>
+              </select>
+              <button id="clearBtn" class="btn ghost" title="Clear all projects">Clear</button>
+            </div>
+          </div>
+
+          <h2 id="projectsHeading" style="margin-top:0">Projects</h2>
+          <div id="projectsGrid" class="grid" aria-live="polite" aria-atomic="true"></div>
+          <div id="empty" class="empty" hidden>
+            No projects yet. Add one using the form on the right.
+          </div>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="card" id="contact">
+          <h3>Contact</h3>
+          <p class="small">Send a quick message (this demo doesn't actually send emails).</p>
+          <form id="contactForm" novalidate>
+            <label for="ct-name">Your name</label>
+            <input id="ct-name" name="name" type="text" required placeholder="Your name">
+
+            <label for="ct-email">Email</label>
+            <input id="ct-email" name="email" type="text" required placeholder="you@example.com">
+
+            <label for="ct-msg">Message</label>
+            <textarea id="ct-msg" name="message" required placeholder="Hi — I'd like to talk about..."></textarea>
+
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button type="submit" class="btn">Send</button>
+              <button type="button" id="resetContact" class="btn ghost">Reset</button>
+            </div>
+            <p id="contactStatus" class="small" style="margin-top:8px"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- aside column -->
+      <aside class="aside" aria-labelledby="addHeading">
+        <div class="card section">
+          <h3 id="addHeading">Add Project (local)</h3>
+          <p class="small">Projects are saved in your browser via LocalStorage.</p>
+          <form id="projectForm" autocomplete="off">
+            <label for="title">Project title</label>
+            <input id="title" name="title" type="text" required placeholder="E.g., Weather App">
+
+            <label for="url">Project URL (optional)</label>
+            <input id="url" name="url" type="url" placeholder="https://...">
+
+            <label for="tags">Tags (comma separated)</label>
+            <input id="tags" name="tags" placeholder="javascript, ui, api">
+
+            <label for="desc">Short description</label>
+            <textarea id="desc" name="desc" placeholder="One line summary"></textarea>
+
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" type="submit">Add Project</button>
+              <button id="importBtn" type="button" class="btn ghost">Import Sample</button>
+            </div>
+            <p class="small" style="margin-top:8px">Tip: Click a project's link to open it in a new tab.</p>
+          </form>
+        </div>
+
+        <div class="card section">
+          <h4>Stats</h4>
+          <p class="small">Total projects: <strong id="count">0</strong></p>
+          <p class="small">Theme: <span id="themeLabel">Light</span></p>
+          <footer>© <span id="year"></span> My Portfolio</footer>
+        </div>
+      </aside>
+    </main>
+
+    <footer style="text-align:center;margin-top:18px" class="small">
+      Built with HTML5 • CSS3 • JavaScript — <a href="https://github.com/your-username" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+  </div>
+
+<script>
+/* ====== Data & Persistence ====== */
+const LS_KEY = "my_portfolio_projects_v1";
+let projects = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+
+/* ====== Elements ====== */
+const projectsGrid = document.getElementById("projectsGrid");
+const emptyEl = document.getElementById("empty");
+const countEl = document.getElementById("count");
+const qInput = document.getElementById("q");
+const sortSelect = document.getElementById("sort");
+const titleInput = document.getElementById("title");
+const urlInput = document.getElementById("url");
+const tagsInput = document.getElementById("tags");
+const descInput = document.getElementById("desc");
+const projectForm = document.getElementById("projectForm");
+const clearBtn = document.getElementById("clearBtn");
+const importBtn = document.getElementById("importBtn");
+const themeToggle = document.getElementById("themeToggle");
+const site = document.getElementById("site");
+const themeLabel = document.getElementById("themeLabel");
+const yearSpan = document.getElementById("year");
+const contactForm = document.getElementById("contactForm");
+const contactStatus = document.getElementById("contactStatus");
+const resetContact = document.getElementById("resetContact");
+
+/* ====== Helpers ====== */
+function save(){
+  localStorage.setItem(LS_KEY, JSON.stringify(projects));
+}
+function id(){ return Math.random().toString(36).slice(2,9) }
+function updateStats(){ countEl.textContent = projects.length; yearSpan.textContent = new Date().getFullYear(); }
+
+/* ====== Render ====== */
+function render(){
+  projectsGrid.innerHTML = "";
+  const q = qInput.value.trim().toLowerCase();
+  let list = [...projects];
+  const sort = sortSelect.value;
+  if(sort === "az") list.sort((a,b)=>a.title.localeCompare(b.title));
+  else if(sort === "old") list.reverse();
+
+  list = list.filter(p => {
+    if(!q) return true;
+    return p.title.toLowerCase().includes(q) || (p.tags || []).some(t => t.includes(q));
+  });
+
+  if(list.length === 0){
+    emptyEl.hidden = false;
+    projectsGrid.setAttribute("aria-hidden","true");
+  } else {
+    emptyEl.hidden = true;
+    projectsGrid.removeAttribute("aria-hidden");
+  }
+
+  for(const p of list){
+    const article = document.createElement("article");
+    article.className = "project";
+    article.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:start">
+        <div>
+          <h3>${escapeHtml(p.title)}</h3>
+          <div class="meta">${escapeHtml(p.desc || "")}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">${new Date(p.created).toLocaleDateString()}</div>
+        </div>
+      </div>
+      <div class="tags">${(p.tags||[]).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+      <div style="margin-top:8px;display:flex;gap:8px;justify-content:space-between;align-items:center">
+        <div><a ${p.url ? `href="${escapeAttr(p.url)}" target="_blank" rel="noopener"` : ""}>${p.url ? "Open" : "No URL"}</a></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn ghost" data-id="${p.id}" data-action="edit">Edit</button>
+          <button class="btn" data-id="${p.id}" data-action="del">Delete</button>
+        </div>
+      </div>
+    `;
+    projectsGrid.appendChild(article);
+  }
+  updateStats();
+}
+
+/* ====== Safety helpers ====== */
+function escapeHtml(s){ if(!s) return ""; return s.replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])) }
+function escapeAttr(s){ return escapeHtml(s).replace(/"/g,'&quot;') }
+
+/* ====== Events ====== */
+projectForm.addEventListener("submit", e=>{
+  e.preventDefault();
+  const title = titleInput.value.trim();
+  if(!title) { titleInput.focus(); return; }
+  const project = {
+    id: id(),
+    title,
+    url: urlInput.value.trim() || "",
+    tags: tagsInput.value.split(",").map(t=>t.trim().toLowerCase()).filter(Boolean),
+    desc: descInput.value.trim(),
+    created: Date.now()
+  };
+  projects.unshift(project);
+  save();
+  render();
+  projectForm.reset();
+  titleInput.focus();
+});
+
+projectsGrid.addEventListener("click", e=>{
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  const idv = btn.dataset.id;
+  const action = btn.dataset.action;
+  if(action === "del"){
+    projects = projects.filter(p=>p.id !== idv);
+    save(); render();
+  } else if(action === "edit"){
+    const p = projects.find(x=>x.id===idv);
+    if(!p) return;
+    titleInput.value = p.title;
+    urlInput.value = p.url;
+    tagsInput.value = (p.tags||[]).join(", ");
+    descInput.value = p.desc;
+    // remove old and let user re-add (simple edit flow)
+    projects = projects.filter(x=>x.id!==idv);
+    save(); render();
+    titleInput.focus();
+  }
+});
+
+qInput.addEventListener("input", () => render());
+sortSelect.addEventListener("change", () => render());
+clearBtn.addEventListener("click", () => {
+  if(!confirm("Clear all projects? This cannot be undone.")) return;
+  projects = []; save(); render();
+});
+importBtn.addEventListener("click", ()=>{
+  const sample = [
+    {id:id(), title:"Weather App", url:"https://example.com/weather", tags:["javascript","api"], desc:"Simple weather app using open APIs", created:Date.now()},
+    {id:id(), title:"Todo PWA", url:"https://example.com/todo", tags:["pwa","offline"], desc:"Tasks app with service worker", created:Date.now()},
+    {id:id(), title:"Portfolio Theme", url:"", tags:["design","css"], desc:"A clean portfolio theme", created:Date.now()}
+  ];
+  projects = [...sample, ...projects];
+  save(); render();
+});
+
+/* Contact form (demo) */
+contactForm.addEventListener("submit", e=>{
+  e.preventDefault();
+  const name = document.getElementById("ct-name").value.trim();
+  const email = document.getElementById("ct-email").value.trim();
+  const msg = document.getElementById("ct-msg").value.trim();
+  if(!name || !email || !msg){ contactStatus.textContent = "Please complete all fields."; contactStatus.style.color = "crimson"; return; }
+  // very basic email check
+  if(!/^\S+@\S+\.\S+$/.test(email)){ contactStatus.textContent = "Please enter a valid email."; contactStatus.style.color = "crimson"; return; }
+  contactStatus.textContent = "Message recorded locally (demo). Thank you!";
+  contactStatus.style.color = "green";
+  contactForm.reset();
+});
+
+/* Theme toggle */
+function setTheme(t){
+  if(t === "dark"){ site.setAttribute("data-theme","dark"); themeLabel.textContent = "Dark"; themeToggle.textContent = "Light"; localStorage.setItem("portfolio_theme","dark"); }
+  else { site.setAttribute("data-theme",""); themeLabel.textContent = "Light"; themeToggle.textContent = "Dark"; localStorage.removeItem("portfolio_theme"); }
+}
+themeToggle.addEventListener("click", ()=>{
+  const cur = localStorage.getItem("portfolio_theme") === "dark" ? "dark" : "light";
+  setTheme(cur === "dark" ? "light" : "dark");
+});
+
+/* Reset contact */
+resetContact.addEventListener("click", ()=>{ contactForm.reset(); contactStatus.textContent = ""; });
+
+/* Init */
+(function init(){
+  const savedTheme = localStorage.getItem("portfolio_theme");
+  setTheme(savedTheme === "dark" ? "dark" : "light");
+  render();
+  // small accessibility: focus on search when pressing '/'
+  document.addEventListener("keydown", e=>{
+    if(e.key === "/"){ const el = qInput; if(document.activeElement !== el){ e.preventDefault(); el.focus(); el.select(); } }
+  });
+})();
+</script>
+</body>
+</html>
